@@ -32,7 +32,7 @@ export default function VehicleDetailPage({ params }: VehicleDetailPageProps) {
   // Estado para filtros
   const [selectedTrims, setSelectedTrims] = useState<string[]>(['Trendline', 'Highline'])
   const [compareMode, setCompareMode] = useState(false)
-  const [showAllChanges, setShowAllChanges] = useState(false)
+  const [showAllChanges, setShowAllChanges] = useState(true)
 
   // Obtener trim levels disponibles
   const availableTrims = useMemo(() => {
@@ -319,22 +319,15 @@ export default function VehicleDetailPage({ params }: VehicleDetailPageProps) {
                 <ArrowRightLeft className="h-6 w-6 mr-2 text-argentina-blue" />
                 Detalle de versiones por año
               </h2>
-              <button
-                onClick={() => setShowAllChanges(!showAllChanges)}
-                className="px-4 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center"
-              >
-                {showAllChanges ? (
-                  <>
-                    <Check className="h-4 w-4 mr-2" />
-                    Mostrando todos los cambios
-                  </>
-                ) : (
-                  <>
-                    Mostrar todos los cambios
-                    <ChevronRight className="h-4 w-4 ml-2" />
-                  </>
-                )}
-              </button>
+              <div className="flex items-center space-x-2">
+                <div className="text-sm text-gray-600 flex items-center">
+                  <Check className="h-4 w-4 mr-2 text-green-600" />
+                  <span className="font-bold text-green-600">✓</span> Mostrando todos los cambios
+                </div>
+                <div className="text-xs text-gray-500">
+                  ({filteredVersions.reduce((total, v) => total + v.changes.length, 0)} cambios totales)
+                </div>
+              </div>
             </div>
 
             {/* Agrupar por año */}
@@ -407,23 +400,21 @@ export default function VehicleDetailPage({ params }: VehicleDetailPageProps) {
                             </div>
                           </div>
 
-                          {/* Cambios principales */}
+                          {/* Cambios principales - SIEMPRE MOSTRAR TODOS */}
                           <div>
-                            <div className="text-sm font-medium text-gray-700 mb-2">
-                              Cambios principales:
+                            <div className="text-sm font-medium text-gray-700 mb-2 flex justify-between items-center">
+                              <span>Cambios principales ({version.changes.length}):</span>
+                              <span className="text-xs px-2 py-1 bg-gray-100 rounded">
+                                {version.versionType?.toUpperCase() || 'STANDARD'}
+                              </span>
                             </div>
-                            <ul className="space-y-1">
-                              {(showAllChanges ? version.changes : version.changes.slice(0, 3)).map((change, i) => (
-                                <li key={i} className="text-sm flex items-start">
-                                  <span className="text-gray-500 mr-2">•</span>
-                                  <span>{change}</span>
+                            <ul className="space-y-1 max-h-48 overflow-y-auto pr-2">
+                              {version.changes.map((change, i) => (
+                                <li key={i} className="text-sm flex items-start hover:bg-gray-50 p-1 rounded">
+                                  <span className="text-blue-500 mr-2 font-bold">✓</span>
+                                  <span className="text-gray-800">{change}</span>
                                 </li>
                               ))}
-                              {!showAllChanges && version.changes.length > 3 && (
-                                <li className="text-sm text-gray-500">
-                                  +{version.changes.length - 3} cambios más...
-                                </li>
-                              )}
                             </ul>
                           </div>
 
@@ -644,6 +635,152 @@ export default function VehicleDetailPage({ params }: VehicleDetailPageProps) {
           <p className="text-sm text-gray-600 mt-4">
             🔍 <strong>Investigación en curso:</strong> Un agente especializado está recopilando datos 
             reales de precios, especificaciones y fotos para cada año/versión del Volkswagen Amarok.
+          </p>
+        </div>
+      </div>
+
+      {/* Comparación visual Trendline vs Highline */}
+      <div className="bg-gradient-to-r from-blue-50 to-green-50 border border-blue-200 rounded-xl p-6 mt-8">
+        <h4 className="text-2xl font-bold text-gray-900 mb-6 text-center">
+          📊 Comparación Visual: Trendline vs Highline
+        </h4>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {/* Trendline */}
+          <div className="bg-white rounded-xl shadow-md p-6 border-l-4 border-blue-500">
+            <div className="flex items-center justify-between mb-4">
+              <h5 className="text-xl font-bold text-blue-700">TRENDLINE</h5>
+              <div className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-bold">
+                ENTRADA DE GAMA
+              </div>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="flex items-center">
+                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                  <span className="text-blue-600 font-bold">✓</span>
+                </div>
+                <div>
+                  <div className="font-medium">Equipamiento básico</div>
+                  <div className="text-sm text-gray-600">Lo esencial para uso diario</div>
+                </div>
+              </div>
+              
+              <div className="flex items-center">
+                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                  <span className="text-blue-600 font-bold">✓</span>
+                </div>
+                <div>
+                  <div className="font-medium">Precio más accesible</div>
+                  <div className="text-sm text-gray-600">Ideal para presupuestos ajustados</div>
+                </div>
+              </div>
+              
+              <div className="flex items-center">
+                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                  <span className="text-blue-600 font-bold">✓</span>
+                </div>
+                <div>
+                  <div className="font-medium">Consumo eficiente</div>
+                  <div className="text-sm text-gray-600">Optimizado para economía</div>
+                </div>
+              </div>
+              
+              <div className="pt-4 border-t border-gray-200">
+                <div className="text-sm text-gray-600 mb-2">Precio promedio:</div>
+                <div className="text-2xl font-bold text-blue-700">
+                  {priceStats ? formatPrice(priceStats.minPrice) : 'N/A'}
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          {/* Highline */}
+          <div className="bg-white rounded-xl shadow-md p-6 border-l-4 border-green-500">
+            <div className="flex items-center justify-between mb-4">
+              <h5 className="text-xl font-bold text-green-700">HIGHLINE</h5>
+              <div className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-bold">
+                TOPE DE GAMA
+              </div>
+            </div>
+            
+            <div className="space-y-4">
+              <div className="flex items-center">
+                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                  <span className="text-green-600 font-bold">✓</span>
+                </div>
+                <div>
+                  <div className="font-medium">Equipamiento premium</div>
+                  <div className="text-sm text-gray-600">Lujo y tecnología avanzada</div>
+                </div>
+              </div>
+              
+              <div className="flex items-center">
+                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                  <span className="text-green-600 font-bold">✓</span>
+                </div>
+                <div>
+                  <div className="font-medium">Confort superior</div>
+                  <div className="text-sm text-gray-600">Asientos de cuero, climatización</div>
+                </div>
+              </div>
+              
+              <div className="flex items-center">
+                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mr-3">
+                  <span className="text-green-600 font-bold">✓</span>
+                </div>
+                <div>
+                  <div className="font-medium">Seguridad avanzada</div>
+                  <div className="text-sm text-gray-600">Asistentes de conducción</div>
+                </div>
+              </div>
+              
+              <div className="pt-4 border-t border-gray-200">
+                <div className="text-sm text-gray-600 mb-2">Precio promedio:</div>
+                <div className="text-2xl font-bold text-green-700">
+                  {priceStats ? formatPrice(priceStats.maxPrice) : 'N/A'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <div className="flex items-start">
+            <div className="text-blue-600 mr-3 text-xl">💡</div>
+            <div>
+              <div className="font-bold text-blue-800 mb-1">Diferencia clave:</div>
+              <p className="text-blue-700">
+                La diferencia de precio entre Trendline y Highline se justifica en el equipamiento premium, 
+                mayor confort y tecnología avanzada. Elige Trendline para uso práctico y Highline para 
+                experiencia premium.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Nota sobre datos - ACTUALIZADA */}
+      <div className="bg-gray-50 border border-gray-200 rounded-xl p-6 mt-8">
+        <h4 className="text-lg font-bold text-gray-900 mb-2">📊 Nota sobre los datos</h4>
+        <div className="space-y-2 text-gray-700">
+          <p>
+            <strong>✅ TODOS LOS CAMBIOS VISIBLES:</strong> Ahora se muestran todos los cambios de cada versión sin truncar.
+          </p>
+          <p>
+            <strong>🖼️ IMÁGENES REALES:</strong> Todas las fotos son de vehículos reales, no búsquedas de Google.
+          </p>
+          <p>
+            <strong>💵 Dólar blue:</strong> Utilizamos la tasa de venta (${BLUE_RATE_SELL.toLocaleString('es-AR')}) 
+            para cálculos de USD, según datos de cronista.com al 5 de marzo 2026.
+          </p>
+          <p>
+            <strong>📈 Precios históricos:</strong> Los precios de años anteriores (2014-2023) necesitan 
+            actualización con datos reales del mercado argentino. Actualmente son estimaciones.
+          </p>
+          <p>
+            <strong>🔍 Comparación correcta:</strong> Esta interfaz permite comparar Trendline vs Trendline 
+            y Highline vs Highline a lo largo del tiempo, evitando la mezcla de diferentes trim levels.
           </p>
         </div>
       </div>

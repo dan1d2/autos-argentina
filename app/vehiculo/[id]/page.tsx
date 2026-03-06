@@ -32,7 +32,7 @@ export default function VehicleDetailPage({ params }: VehicleDetailPageProps) {
   // Estado para filtros
   const [selectedTrims, setSelectedTrims] = useState<string[]>(['Trendline', 'Highline'])
   const [compareMode, setCompareMode] = useState(false)
-  const [showAllChanges, setShowAllChanges] = useState(false)
+  const [showAllChanges, setShowAllChanges] = useState(true)
 
   // Obtener trim levels disponibles
   const availableTrims = useMemo(() => {
@@ -319,22 +319,15 @@ export default function VehicleDetailPage({ params }: VehicleDetailPageProps) {
                 <ArrowRightLeft className="h-6 w-6 mr-2 text-argentina-blue" />
                 Detalle de versiones por año
               </h2>
-              <button
-                onClick={() => setShowAllChanges(!showAllChanges)}
-                className="px-4 py-2 text-sm bg-gray-100 hover:bg-gray-200 rounded-lg flex items-center"
-              >
-                {showAllChanges ? (
-                  <>
-                    <Check className="h-4 w-4 mr-2" />
-                    Mostrando todos los cambios
-                  </>
-                ) : (
-                  <>
-                    Mostrar todos los cambios
-                    <ChevronRight className="h-4 w-4 ml-2" />
-                  </>
-                )}
-              </button>
+              <div className="flex items-center space-x-2">
+                <div className="text-sm text-gray-600 flex items-center">
+                  <Check className="h-4 w-4 mr-2 text-green-600" />
+                  <span className="font-bold text-green-600">✓</span> Mostrando todos los cambios
+                </div>
+                <div className="text-xs text-gray-500">
+                  ({filteredVersions.reduce((total, v) => total + v.changes.length, 0)} cambios totales)
+                </div>
+              </div>
             </div>
 
             {/* Agrupar por año */}
@@ -407,23 +400,21 @@ export default function VehicleDetailPage({ params }: VehicleDetailPageProps) {
                             </div>
                           </div>
 
-                          {/* Cambios principales */}
+                          {/* Cambios principales - SIEMPRE MOSTRAR TODOS */}
                           <div>
-                            <div className="text-sm font-medium text-gray-700 mb-2">
-                              Cambios principales:
+                            <div className="text-sm font-medium text-gray-700 mb-2 flex justify-between items-center">
+                              <span>Cambios principales ({version.changes.length}):</span>
+                              <span className="text-xs px-2 py-1 bg-gray-100 rounded">
+                                {version.versionType?.toUpperCase() || 'STANDARD'}
+                              </span>
                             </div>
-                            <ul className="space-y-1">
-                              {(showAllChanges ? version.changes : version.changes.slice(0, 3)).map((change, i) => (
-                                <li key={i} className="text-sm flex items-start">
-                                  <span className="text-gray-500 mr-2">•</span>
-                                  <span>{change}</span>
+                            <ul className="space-y-1 max-h-48 overflow-y-auto pr-2">
+                              {version.changes.map((change, i) => (
+                                <li key={i} className="text-sm flex items-start hover:bg-gray-50 p-1 rounded">
+                                  <span className="text-blue-500 mr-2 font-bold">✓</span>
+                                  <span className="text-gray-800">{change}</span>
                                 </li>
                               ))}
-                              {!showAllChanges && version.changes.length > 3 && (
-                                <li className="text-sm text-gray-500">
-                                  +{version.changes.length - 3} cambios más...
-                                </li>
-                              )}
                             </ul>
                           </div>
 
